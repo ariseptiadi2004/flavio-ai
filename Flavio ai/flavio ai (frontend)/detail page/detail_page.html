@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detail Restoran — Flavio AI</title>
+    <meta
+      name="description"
+      content="Detail informasi restoran dan menu di Flavio AI."
+    />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/style.css" />
+
+    <!-- Leaflet CSS (for interactive map) -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Feather -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+      #map {
+        width: 100%;
+        height: 350px;
+        border-radius: 15px;
+        overflow: hidden;
+        margin-top: 1rem;
+        z-index: 0;
+      }
+
+      .restaurant-card {
+        background: #fff;
+        padding: 1rem;
+        border-radius: 15px;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      }
+
+      .restaurant-card button {
+        margin-top: 1rem;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 10px;
+        background: black;
+        color: white;
+        cursor: pointer;
+      }
+
+      .menu-list {
+        margin-top: 1.5rem;
+      }
+
+      .menu-list-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.75rem;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .menu-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f4f4f4;
+        font-size: 0.875rem;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .menu-item-row:last-child {
+        border-bottom: none;
+      }
+
+      .menu-item-price {
+        color: #e8521a;
+        font-weight: 600;
+        white-space: nowrap;
+        margin-left: 1rem;
+      }
+
+      .fsq-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        color: #888;
+        margin-top: 0.4rem;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .fsq-badge a {
+        color: #3b7cf4;
+        text-decoration: none;
+      }
+
+      .fsq-badge a:hover {
+        text-decoration: underline;
+      }
+
+      .detail-loading {
+        padding: 2rem;
+        text-align: center;
+        font-family: "Poppins", sans-serif;
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+
+      .map-placeholder {
+        width: 100%;
+        height: 350px;
+        border-radius: 15px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #bbb;
+        font-family: "Poppins", sans-serif;
+        font-size: 0.9rem;
+        margin-top: 1rem;
+      }
+
+      /* Detail page uses mapsBtn as anchor */
+      #mapsBtn {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 10px 15px;
+        background: black;
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+      }
+
+      #fsqBtn {
+        display: inline-block;
+        margin-top: 10px;
+        margin-left: 8px;
+        padding: 10px 15px;
+        background: #3b7cf4;
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+        font-family: "Poppins", sans-serif;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="logo">
+        <img src="../img/logo/logo plavio.png" alt="Flavio ai" />
+        <h3>Flavio ai</h3>
+      </div>
+
+      <div class="nav_link">
+        <a href="../beranda.html">
+          <h3>Beranda</h3>
+        </a>
+        <a href="../rekomendasi.html">
+          <h3>Rekomendasi</h3>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="section">
+      <div class="section-container">
+        <div class="nama-produk">
+          <h1 id="namaProduk">
+            <span class="detail-loading">Memuat data…</span>
+          </h1>
+        </div>
+
+        <div class="kategori-produk">
+          <p id="kategoriProduk"></p>
+        </div>
+
+        <div class="chesee-burger">
+          <img
+            id="gambarProduk"
+            src=""
+            alt="Foto restoran"
+            style="width: 100%; height: 100%; object-fit: contain"
+          />
+        </div>
+
+        <div class="wrapper">
+          <!-- Lokasi -->
+          <div class="lokasi">
+            <div class="lokasi-2">
+              <div class="lokasi-info">
+                <h3>Lokasi</h3>
+                <p id="alamatLokasi"></p>
+              </div>
+
+              <div class="info-kanan">
+                <div class="nomor-telepon">
+                  <h3>Kota</h3>
+                  <p id="nomorTelepon"></p>
+                </div>
+
+                <div class="estimasi-harga">
+                  <h3>Estimasi Harga</h3>
+                  <p id="estimasiHarga"></p>
+                </div>
+              </div>
+            </div>
+
+            <a id="mapsBtn" href="#">🗺️ Buka Google Maps</a>
+
+            <div id="map"></div>
+          </div>
+
+          <!-- Info -->
+        </div>
+
+        <!-- Menu List -->
+        <div class="menu-list" id="menuList"></div>
+      </div>
+    </section>
+
+    <!-- Kosong -->
+    <section class="kosong">
+      <div class="kosong-content"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span class="flavio"><h2>Flavio AI</h2></span>
+      <p>
+        Flavio AI adalah platform pencarian dan rekomendasi makanan &amp;
+        minuman berbasis kecerdasan buatan.
+      </p>
+      <p>
+        Dengan teknologi AI, Flavio AI mampu memahami pencarian alami seperti
+        "makanan murah dan enak".
+      </p>
+    </footer>
+
+    <!-- Feather -->
+    <script>
+      feather.replace();
+    </script>
+
+    <!-- Shared API utility (includes Foursquare helpers) -->
+    <script src="../script/api.js"></script>
+
+    <!-- Main detail logic -->
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const restaurantId = params.get("id");
+
+      // ── Helpers ──────────────────────────────────────────
+      function rupiahFmt(price) {
+        if (!price || price === 0) return "-";
+        return `Rp ${Number(price).toLocaleString("id-ID")}`;
+      }
+
+      // ── Leaflet Map ───────────────────────────────────────
+      let leafletMap = null;
+
+      function initLeafletMap(lat, lng, title) {
+        const mapEl = document.getElementById("map");
+        if (!lat || !lng) {
+          mapEl.innerHTML = `<div class="map-placeholder">📍 Koordinat tidak tersedia</div>`;
+          return;
+        }
+
+        if (leafletMap) {
+          leafletMap.remove();
+          leafletMap = null;
+        }
+
+        leafletMap = L.map("map").setView([lat, lng], 16);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution:
+            '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
+          maxZoom: 19,
+        }).addTo(leafletMap);
+
+        const icon = L.divIcon({
+          html: `<div style="
+            background:#e8521a;
+            width:28px;height:28px;
+            border-radius:50% 50% 50% 0;
+            transform:rotate(-45deg);
+            border:3px solid white;
+            box-shadow:0 2px 8px rgba(0,0,0,0.3);
+          "></div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 28],
+          className: "",
+        });
+
+        L.marker([lat, lng], { icon })
+          .addTo(leafletMap)
+          .bindPopup(`<b style="font-family:Poppins,sans-serif;">${title}</b>`)
+          .openPopup();
+
+        // Force map to re-render properly after DOM is ready
+        setTimeout(() => leafletMap && leafletMap.invalidateSize(), 200);
+      }
+
+      // ── Foursquare Enrichment ─────────────────────────────
+      async function enrichWithFoursquare(lat, lng, name) {
+        if (!lat || !lng) return;
+
+        const venue = await fsqSearchVenue(lat, lng, name);
+        if (!venue) return;
+
+        const fsqId = venue.fsq_id;
+
+        // Show Foursquare button
+        const fsqBtn = document.getElementById("fsqBtn");
+        fsqBtn.href = `https://foursquare.com/v/${fsqId}`;
+        fsqBtn.style.display = "inline-block";
+
+        // Show badge
+        document.getElementById("fsqBadge").style.display = "flex";
+
+        // Try to get a photo from Foursquare
+        if (
+          !document.getElementById("gambarProduk").src ||
+          document
+            .getElementById("gambarProduk")
+            .getAttribute("data-from-backend") !== "true"
+        ) {
+          const photoUrl = await fsqGetPhoto(fsqId);
+          if (photoUrl) {
+            const img = document.getElementById("gambarProduk");
+            img.src = photoUrl;
+          }
+        }
+      }
+
+      // ── Load Restaurant Detail ────────────────────────────
+      async function loadDetail() {
+        if (!restaurantId) {
+          document.getElementById("namaProduk").innerText =
+            "ID tidak ditemukan";
+          return;
+        }
+
+        try {
+          // Show spinner in nama while loading
+          document.getElementById("namaProduk").innerHTML =
+            `<div class="flavio-spinner-wrap" style="display:flex;flex-direction:row;gap:.75rem;align-items:center;">
+               <div class="flavio-spinner" style="width:28px;height:28px;border-width:3px;"></div>
+               <span style="font-size:1rem;font-weight:400;color:#aaa;font-family:Poppins,sans-serif;">Memuat data…</span>
+             </div>`;
+
+          const resp = await apiFetch(
+            `/restaurant/${encodeURIComponent(restaurantId)}`,
+          );
+
+          if (!resp) {
+            document.getElementById("namaProduk").innerText =
+              "Restoran tidak ditemukan";
+            document.getElementById("map").innerHTML =
+              `<div class="map-placeholder">Restoran tidak ditemukan</div>`;
+            return;
+          }
+
+          // ── Populate fields ──
+          document.getElementById("namaProduk").innerText = resp.name || "-";
+          document.getElementById("kategoriProduk").innerText =
+            resp.category || "-";
+          document.getElementById("alamatLokasi").innerText = resp.area
+            ? `${resp.area}, ${resp.city || ""}`
+            : resp.city || "-";
+          document.getElementById("nomorTelepon").innerText = resp.city
+            ? resp.city.charAt(0).toUpperCase() + resp.city.slice(1)
+            : "Tidak tersedia";
+
+          // ── Price Range ──
+          let minPrice = null;
+          let maxPrice = null;
+
+          if (resp.menus && resp.menus.length > 0) {
+            const prices = resp.menus
+              .map((m) => m.price)
+              .filter((p) => p != null && p > 0);
+
+            if (prices.length) {
+              minPrice = Math.min(...prices);
+              maxPrice = Math.max(...prices);
+            }
+          }
+
+          document.getElementById("estimasiHarga").innerText =
+            minPrice && maxPrice
+              ? `${rupiahFmt(minPrice)} - ${rupiahFmt(maxPrice)}`
+              : "-";
+
+          // ── Image ──
+          const img = document.getElementById("gambarProduk");
+          if (resp.image) {
+            img.src = resp.image;
+            img.setAttribute("data-from-backend", "true");
+            img.onerror = () => {
+              img.src = "../img/logo/foto produk.jpg";
+              img.removeAttribute("data-from-backend");
+            };
+          } else {
+            img.src = "../img/logo/foto produk.jpg";
+          }
+
+          // ── Google Maps button ──
+          const mapsBtn = document.getElementById("mapsBtn");
+          if (resp.latitude && resp.longitude) {
+            mapsBtn.href = `https://www.google.com/maps/search/${encodeURIComponent(
+              `${resp.name} ${resp.city || ""}`,
+            )}`;
+          } else {
+            mapsBtn.href = `https://www.google.com/maps/search/${encodeURIComponent(resp.name || "")}`;
+          }
+
+          // ── Leaflet Map ──
+          initLeafletMap(
+            resp.latitude,
+            resp.longitude,
+            resp.name || "Restoran",
+          );
+
+          // ── Foursquare Enrichment (async, non-blocking) ──
+          if (resp.latitude && resp.longitude) {
+            enrichWithFoursquare(
+              resp.latitude,
+              resp.longitude,
+              resp.name || "",
+            );
+          }
+
+          // ── Menu List ──
+          if (resp.menus && resp.menus.length > 0) {
+            const menuList = document.getElementById("menuList");
+
+            const renderMenus = (menus) => {
+              return menus
+                .map(
+                  (m) => `
+        <div class="menu-item-row">
+          <span>${m.name}</span>
+          <span class="menu-item-price">${rupiahFmt(m.price)}</span>
+        </div>`,
+                )
+                .join("");
+            };
+
+            const firstMenus = resp.menus.slice(0, 25);
+
+            menuList.innerHTML = `
+    <p class="menu-list-title">
+      Daftar Menu (${resp.menus.length} item)
+    </p>
+
+    <div id="menuContainer">
+      ${renderMenus(firstMenus)}
+    </div>
+
+    ${
+      resp.menus.length > 25
+        ? `
+        <div style="text-align:center;margin-top:15px;">
+          <button id="showAllMenus" class="show-menu-btn">
+    Lihat Semua Menu
+</button>
+        </div>
+      `
+        : ""
+    }
+  `;
+
+            const btn = document.getElementById("showAllMenus");
+            if (window.innerWidth <= 480) {
+              btn.style.padding = "8px 14px";
+              btn.style.fontSize = "12px";
+              btn.style.borderRadius = "8px";
+            }
+
+            if (btn) {
+              btn.addEventListener("click", () => {
+                document.getElementById("menuContainer").innerHTML =
+                  renderMenus(resp.menus);
+
+                btn.remove();
+              });
+            }
+          }
+        } catch (error) {
+          console.error("[Detail]", error);
+          document.getElementById("namaProduk").innerText =
+            "Gagal mengambil detail";
+          document.getElementById("map").innerHTML =
+            `<div class="map-placeholder">Terjadi kesalahan. Pastikan backend berjalan.</div>`;
+        }
+      }
+
+      loadDetail();
+    </script>
+  </body>
+</html>

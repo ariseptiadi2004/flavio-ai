@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hasil Pencarian — Flavio AI</title>
+    <meta
+      name="description"
+      content="Cari makanan dan minuman favoritmu di Flavio AI."
+    />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icon -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <style>
+      .loading-spinner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 2rem;
+        color: #888;
+        font-size: 0.95rem;
+      }
+      .loading-spinner::before {
+        content: "";
+        width: 20px;
+        height: 20px;
+        border: 3px solid #ddd;
+        border-top-color: #e8521a;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        display: inline-block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .scraping-notice {
+        background: #fff8f0;
+        border: 1px solid #f0b080;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+        color: #a06020;
+        margin-bottom: 1rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navbar start -->
+    <nav class="navbar">
+      <div class="logo">
+        <img src="img/logo/logo plavio.png" alt="Flavio ai" />
+        <h3>Flavio ai</h3>
+      </div>
+
+      <div class="nav_link">
+        <a href="beranda.html">
+          <h3>Beranda</h3>
+        </a>
+
+        <a href="rekomendasi.html">
+          <h3>Rekomendasi</h3>
+        </a>
+      </div>
+    </nav>
+    <!-- Navbar end -->
+
+    <!-- Search Page Start -->
+    <section class="search-page">
+      <!-- Search Bar -->
+      <div class="search-box">
+        <i data-feather="search" class="search_icon"></i>
+
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Nama makanan atau minuman"
+        />
+
+        <button id="searchButton">Cari</button>
+      </div>
+
+      <!-- Title -->
+      <h2 class="hasil-title" id="titleHasil"></h2>
+
+      <!-- Result -->
+      <div class="search-container" id="hasilContainer"></div>
+    </section>
+    <!-- Search Page End -->
+
+    <!-- Footer start -->
+    <footer class="footer">
+      <span class="flavio"><h2>Flavio AI</h2></span>
+
+      <p>
+        Flavio AI adalah platform pencarian dan rekomendasi makanan &amp;
+        minuman berbasis kecerdasan buatan yang membantu pengguna menemukan
+        tempat makan terbaik secara cepat, cerdas, dan sesuai preferensi.
+      </p>
+
+      <p>
+        Dengan teknologi AI, Flavio AI mampu memahami pencarian alami seperti
+        "makanan murah dan enak" lalu memberikan rekomendasi yang relevan
+        berdasarkan jenis makanan, harga, rating, dan preferensi pengguna.
+      </p>
+    </footer>
+    <!-- Footer end -->
+
+    <script>
+      feather.replace();
+    </script>
+
+    <!-- Shared API utility -->
+    <script src="script/api.js"></script>
+
+    <script>
+      // ── Elements ───────────────────────────────────────────
+      const params = new URLSearchParams(window.location.search);
+      const query = params.get("query") || "";
+
+      const hasilContainer = document.getElementById("hasilContainer");
+      const titleHasil = document.getElementById("titleHasil");
+      const searchInput = document.getElementById("searchInput");
+      const searchButton = document.getElementById("searchButton");
+
+      // ── Pre-fill search box ────────────────────────────────
+      searchInput.value = query;
+      if (query) {
+        titleHasil.innerText = `Produk yang cocok dengan "${query}"`;
+      }
+
+      // ── Fetch data from backend ────────────────────────────
+      async function cariData() {
+        if (!query) {
+          hasilContainer.innerHTML = `<p>Masukkan kata kunci pencarian.</p>`;
+          return;
+        }
+
+        // Show loading state
+        hasilContainer.innerHTML = `
+          <div class="loading-spinner">Sedang mencari "${query}"…</div>
+          <div class="scraping-notice">
+            ⏳ Jika data belum tersedia di database, sistem akan mengambil data terbaru secara otomatis. Mohon tunggu sejenak.
+          </div>`;
+
+        try {
+          const resp = await apiFetch("/recommendation", {
+            method: "POST",
+            body: JSON.stringify({
+              query: query,
+              limit: 30,
+            }),
+          });
+
+          const hasil = resp?.data || [];
+
+          if (hasil.length === 0) {
+            hasilContainer.innerHTML = `<p>Produk tidak ditemukan untuk "<strong>${query}</strong>".</p>`;
+            return;
+          }
+
+          hasilContainer.innerHTML = hasil
+            .map((item) => buildSearchCard(item, ""))
+            .join("");
+        } catch (error) {
+          console.error(error);
+          hasilContainer.innerHTML = `<p>Gagal mengambil data dari server. Pastikan backend berjalan di <code>localhost:8000</code>.</p>`;
+        }
+      }
+
+      // ── Run search on load ─────────────────────────────────
+      cariData();
+
+      // ── Re-search on button click ──────────────────────────
+      searchButton.addEventListener("click", () => {
+        const keyword = searchInput.value.trim();
+        if (keyword !== "") {
+          window.location.href = `search.html?query=${encodeURIComponent(keyword)}`;
+        }
+      });
+
+      // ── Enter key ─────────────────────────────────────────
+      searchInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          searchButton.click();
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flavio AI — Beranda</title>
+    <meta name="description" content="Flavio AI — Platform pencarian dan rekomendasi makanan & minuman berbasis kecerdasan buatan." />
+    <!-- My Style -->
+    <link rel="stylesheet" href="css/style.css" />
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icon -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <!-- Loading skeleton styles -->
+    <style>
+      .loading-skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: 12px;
+        height: 220px;
+        min-width: 180px;
+        flex: 1;
+      }
+      .loading-cards {
+        display: flex;
+        gap: 1rem;
+        width: 100%;
+      }
+      @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+      .error-msg { color: #888; padding: 1rem; }
+      #location_badge {
+        display: inline-block;
+        font-size: 0.85rem;
+        color: #555;
+        margin-left: 0.5rem;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <!--Navbar start  -->
+    <nav class="navbar">
+      <div class="logo">
+        <img src="img/logo/logo plavio.png" alt="Flavio ai" />
+        <h3>Flavio ai</h3>
+      </div>
+
+      <div class="nav_link">
+        <a href="beranda.html" class="active"> <h3>Beranda</h3></a>
+        <a href="rekomendasi.html"> <h3>Rekomendasi</h3></a>
+      </div>
+    </nav>
+    <!--Navbar end  -->
+
+    <!-- Carousel start -->
+    <section class="carousel">
+      <div class="carousel_banner">
+        <div class="carousel_track">
+          <img src="img/banner/pizza .jpg" alt="pizza" />
+          <img src="img/banner/sate.jpg" alt="sate" />
+          <img src="img/banner/rendang.jpg" alt="rendang" />
+        </div>
+        <!-- Dots -->
+        <div class="dots">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <!-- Content -->
+        <div class="carousel_content">
+          <h1>Cari makanan &amp; minuman sesuai kata hati</h1>
+        </div>
+        <!-- Search -->
+        <div class="carousel_search">
+          <i data-feather="search" class="search_icon"></i>
+
+          <input
+            type="text"
+            placeholder="Nama makanan atau minuman"
+            id="searchInput"
+          />
+
+          <button class="button" id="searchButton">Cari</button>
+        </div>
+      </div>
+    </section>
+    <!-- Carousel end -->
+
+    <!-- Food Card start -->
+    <section class="food_card">
+      <!-- Terdekat -->
+      <h2>Terdekat <span id="location_badge"></span></h2>
+      <div class="box_card" id="box_card_terdekat">
+        <!-- Dynamically populated by beranda.js -->
+      </div>
+      <div class="selengkapnya">
+        <a href="halaman rekomendasi/terdekat.html">Lihat Selengkapnya</a>
+      </div>
+
+      <!-- Menu Hemat -->
+      <h2>Menu hemat</h2>
+      <div class="box_card" id="box_card_hemat">
+        <!-- Dynamically populated by beranda.js -->
+      </div>
+      <div class="selengkapnya">
+        <a href="halaman rekomendasi/menu_hemat.html">Lihat Selengkapnya</a>
+      </div>
+
+      <!-- Terlaris -->
+      <h2>Terlaris</h2>
+      <div class="box_card" id="box_card_terlaris">
+        <!-- Dynamically populated by beranda.js -->
+      </div>
+      <div class="selengkapnya">
+        <a href="halaman rekomendasi/terlaris.html">Lihat Selengkapnya</a>
+      </div>
+    </section>
+    <!-- Food Card end -->
+
+    <!-- Footer start -->
+    <footer class="footer">
+      <span class="flavio"><h2>Flavio AI</h2></span>
+      <p>
+        Flavio AI adalah platform pencarian dan rekomendasi makanan &amp; minuman
+        berbasis kecerdasan buatan yang membantu pengguna menemukan tempat makan
+        terbaik secara cepat, cerdas, dan sesuai preferensi.
+      </p>
+      <p>
+        Dengan teknologi AI, Flavio AI mampu memahami pencarian alami seperti
+        "makanan murah dan enak" lalu memberikan rekomendasi yang relevan
+        berdasarkan jenis makanan, harga, rating, dan preferensi pengguna.
+      </p>
+    </footer>
+    <!-- Footer end -->
+
+    <script>
+      feather.replace();
+    </script>
+    <!-- Shared API utility (must be first) -->
+    <script src="script/api.js"></script>
+    <!-- Carousel + Search -->
+    <script src="script/script.js"></script>
+    <!-- Homepage data loading -->
+    <script src="script/beranda.js"></script>
+  </body>
+</html>
